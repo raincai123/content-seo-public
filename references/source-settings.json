@@ -1,0 +1,5 @@
+{
+  "preferred_domains": ["edu", "wikipedia.org", "gov", "iso.org", "ies.org"],
+  "blocked_domains": [],
+  "neutral_forums": []
+}
