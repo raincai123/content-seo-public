@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>系统设置 · Content SEO Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#101922;font:15px/1.6 system-ui,sans-serif}header{border-bottom:1px solid #ccd6df}main,header div{width:min(92%,960px);margin:auto}header div,.row,section h2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header div{height:60px;color:#007769}b{font-size:21px;color:#101922}svg{vertical-align:middle;margin-right:10px}main{padding:38px 0}h1{font-size:32px;margin:0}button,input,select{font:inherit;border-radius:6px;border:1px solid #adbdca;background:white;padding:9px 12px;color:inherit}button{cursor:pointer}#save{background:#008577;color:white;border:0;padding:10px 26px}nav{border-bottom:1px solid #aabcc9;margin:19px 0 30px;display:flex}nav button{border:0;border-radius:0;padding:12px 18px;color:#445566;border-bottom:4px solid transparent}nav button[aria-pressed=true]{color:#007f71;border-color:#008577;font-weight:bold}section{border:1px solid #b2c1cd;border-radius:9px;padding:22px;margin:18px 0}h2{font-size:21px;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid #d2dce4}a{font-weight:500;font-size:15px;color:#007c70;text-decoration:none}a:hover{text-decoration:underline}a[href]:after{content:' ↗'}a:not([href]){color:#748494}label{display:block;font-weight:550;min-width:0}input,select{width:100%;display:block;margin-top:6px;font-weight:400}input:disabled{background:#eff3f6}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0 8px}small,p,footer{color:#526476;font-size:14px}output{color:#007769}i{display:inline-grid;place-items:center;border:3px double;border-radius:100%;width:35px;height:35px;font: bold 25px Georgia;margin-right:10px}.links{display:flex;gap:16px;flex-wrap:wrap}code{overflow-wrap:anywhere} @media(max-width:620px){.grid{grid-template-columns:1fr}nav button{padding:10px 2px;font-size:14px;flex:1}section{padding:15px}b{font-size:16px}h1{font-size:26px}main{padding-top:20px}header div{font-size:12px}input,select{font-size:16px}}
+</style>
+<header><div><b><svg width="30" height="30" viewBox="0 0 30 30" fill="#009889"><path d="M0 8L15 1L30 8L15 15ZM0 15L4 13L15 18L26 13L30 15L15 22ZM0 22L4 20L15 25L26 20L30 22L15 29Z"/></svg>Content SEO Studio</b>本地预览</div></header>
+<main><div class="row"><h1>系统设置</h1><button id="save">保存偏好</button></div>
+<nav></nav><output role="status"></output>
+<div class="pane"><section><h2><span><i>W</i> WordPress</span><a id="login">登录后台</a></h2>
+<label>网站地址（Website URL）<input id="site" type="url" placeholder="https://example.com"></label><small id="hint"></small>
+<div class="grid"><label>用户名<input disabled placeholder="正式连接时填写"></label><label><span class="row">应用密码<a id="pass">获取应用密码</a></span><input disabled placeholder="仅在正式后台填写"></label>
+<label>文章语言<select id="lang"><option>English</option><option>简体中文</option></select></label><label>时区<select id="zone"><option>跟随网站</option><option>Asia/Shanghai</option><option>America/Los_Angeles</option><option>UTC</option></select></label></div></section></div>
+<div class="pane" hidden id="api"></div>
+<div class="pane" hidden><section><h2>内容维护</h2><div class="grid" id="tasks"></div><p>新文章只同步草稿，批量确认后上线。安全更新保留原版本，重大事实变更转人工审核。</p></section></div>
+<div class="pane" hidden id="mail"></div>
+<footer>仅在本机保存公开网址和偏好。请勿输入密钥、密码或令牌。登录外部网站不会自动授权本工具。</footer></main>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+const link=(name,url)=>'<a href="'+url+'">'+name+'</a>'
+function panel(id,title,desc,links,extra=''){
+$('#'+id).insertAdjacentHTML('beforeend','<section><h2>'+title+'</h2><p>'+desc+'</p><div class="links">'+links.map(x=>link(...x)).join('')+'</div>'+extra+'</section>')}
+const cloud='https://console.cloud.google.com/',lib=cloud+'apis/library/'
+const live=location.origin==='http://127.0.0.1:8367'
+const roles=[['writer','内容生产',['gemini-2.5-pro','gemini-2.5-flash','gpt-4.1']],['art','图片生成',['gpt-image-1.5','gpt-image-1']],['editor','内容复审',['gpt-4.1','gemini-2.5-pro','gpt-4o']]]
+panel('api','AIHubMix · 统一模型接口','三个用途共用一把密钥。内容生产涵盖研究、写作、GEO、分类标签和内链。',[['登录 AIHubMix','https://aihubmix.com/'],['管理 API Key','https://aihubmix.com/token'],['密钥设置说明','https://docs.aihubmix.com/cn/console/api-keys']],`
+<div class="grid"><label>模型 API 地址<input readonly value="https://aihubmix.com/v1"></label><label>API Key<input type="password" autocomplete="off" placeholder="${live?'仅本次本地服务运行期间有效':'启动本地服务后填写'}" ${live?'':'disabled'}></label></div>
+${live?'<button id="load">连接并获取模型</button> <button id="forget">断开并清除密钥</button>':''}
+<p id="state" role="status">候选型号仅供预选，实际权限以账号为准。</p>
+<div id="choices"></div><p>下拉选择或输入 AIHubMix 中的完整模型 ID。更改后点击保存偏好。</p>`)
+for(const [id,title,models] of roles){
+$('#choices').insertAdjacentHTML('beforeend','<label style="margin-top:14px">'+title+'<input autocomplete="off" id="'+id+'" list="'+id+'list" value="'+models[0]+'"></label><datalist id="'+id+'list"></datalist>')
+}
+function populate(ids){
+for(const [id,,examples] of roles){
+const options=ids?ids.filter(m=>id==='art'?/gpt-image|dall-e|flux|imagen|seedream/i.test(m):!/gpt-image|dall-e|flux|imagen|seedream|embedding|tts|whisper/i.test(m)):examples
+$('#'+id+'list').replaceChildren(...options.map(m=>new Option(m,m)))
+}}
+populate()
+if(live){
+$('#choices').insertAdjacentHTML('afterend','<details><summary>单次试用 · 会产生模型调用费用</summary><select aria-label="用途" id="purpose"><option value="writer">内容生产</option><option value="art">图片生成</option><option value="editor">内容复审</option></select><input placeholder="输入测试提示词，不要包含密钥或隐私"><button id="run">确认调用一次</button><div style="white-space:pre-wrap;overflow-wrap:anywhere" id="result"></div></details>')
+$('#run').onclick=async()=>{
+const role=$('#purpose').value,model=$('#'+role).value.trim(),prompt=$('details input').value.trim(),out=$('#result')
+if(!model||!prompt){out.textContent='请填写型号和提示词。';return}
+$('#run').disabled=true;out.textContent='生成中…'
+try{
+const r=await fetch('/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role,model,prompt})})
+if(!r.ok)throw Error()
+const data=await r.json()
+if(role==='art'){
+const item=data.data[0],img=new Image()
+if(item.b64_json)img.src='data:image/png;base64,'+item.b64_json
+else if(item.url?.startsWith('https://')){img.referrerPolicy='no-referrer';img.src=item.url}
+else throw Error()
+img.style.maxWidth='100%';out.replaceChildren(img)
+}else out.textContent=data.choices[0].message.content
+}catch{out.textContent='调用失败，请检查连接、模型接口兼容性及余额。'}
+finally{$('#run').disabled=false}
+}
+}
+if(live){
+$('header div').lastChild.textContent='本地服务'
+$('footer').textContent='密钥仅保留在本地服务内存，断开或停止服务即清除。其他集成仍为预览。'
+const secret=$('input[type=password]')
+async function connect(clear){
+const key=secret.value.trim();secret.value=''
+$('#state').textContent='正在连接…'
+try{
+const r=await fetch(clear?'/clear':'/models',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key})})
+const d=await r.json()
+if(!r.ok)throw Error()
+populate(d.ids)
+$('#state').textContent=clear?'已断开，恢复候选列表。':'已读取 '+d.ids.length+' 个模型。'+roles.filter(([id])=>!d.ids.includes($('#'+id).value)).map(([,title])=>title+'型号未在列表中，请重新选择。').join('')
+}catch{$('#state').textContent='连接失败，请检查密钥、网络与账号权限。'}
+}
+$('#load').onclick=()=>connect(false);$('#forget').onclick=()=>connect(true)
+}
+panel('api','DataForSEO · 搜索与外链','Google SERP、PAA 和外链机会。使用 API Login 和 API Password，外链服务需检查套餐权限。<br><code>https://api.dataforseo.com/v3/</code>',[['获取 API 凭据','https://app.dataforseo.com/api-access'],['搜索文档','https://docs.dataforseo.com/v3/serp/overview/'],['外链文档','https://docs.dataforseo.com/v3/backlinks/overview/']])
+panel('api','Google · 搜索点击与引荐访问','在同一 Cloud 项目启用两项 API，配置 OAuth 客户端。正式后台通过只读授权选择网站与 GA4 媒体资源。',[['Search Console','https://search.google.com/search-console'],['GA4 管理','https://analytics.google.com/'],['启用 Search Console API',lib+'searchconsole.googleapis.com'],['启用 GA4 Data API',lib+'analyticsdata.googleapis.com'],['OAuth 客户端',cloud+'auth/clients']],'<div class="grid"><label>GSC 资源<input id="gsc" placeholder="sc-domain:example.com"></label><label>GA4 媒体资源 ID<input id="ga" placeholder="数字 ID"></label></div>')
+panel('api','Bing · 可选','查看 AI 引用报告，手动核对页面表现。',[['登录站长平台','https://www.bing.com/webmasters/']])
+panel('mail','外联邮箱 · 可选','选择邮箱服务，在对应控制台配置应用。正式连接时单独授权邮件权限，外发前批量确认。',[['登录 Gmail','https://mail.google.com/'],['启用 Gmail API',lib+'gmail.googleapis.com'],['Google OAuth',cloud+'auth/clients'],['登录 Outlook','https://outlook.office.com/'],['Microsoft 应用注册','https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade']],'<br><label>邮箱服务<select id="provider"><option>暂不连接</option><option>Gmail</option><option>Outlook</option></select></label>')
+;[['老文章复审','每月','每周','每 3 个月','关闭'],['复审后同步','安全自动更新','仅保存待审版本'],['外链存活检查','每周','每天','每月','每 3 个月','关闭'],['AI 推荐抽样','每周','每月','关闭'],['GSC 与 GA4 同步','每天','关闭'],['自动分类与双向内链','启用','关闭']].forEach(([name,...v],i)=>$('#tasks').insertAdjacentHTML('beforeend','<label>'+name+'<select id="t'+i+'">'+v.map(x=>'<option>'+x+'</option>').join('')+'</select></label>'))
+all('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'})
+const msg=$('output'),fields=all('input[id],select:not(#purpose)'),key='studio.prefs1'
+try{const data=JSON.parse(localStorage.getItem(key)||'{}');fields.forEach(f=>{if(typeof data[f.id]==='string')f.value=data[f.id]})}catch{}
+function valid(s){try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash}catch{return false}}
+function wp(){const s=$('#site').value.trim(),ok=valid(s);for(const [id,path] of [['login',''],['pass','profile.php#application-passwords-section']]){const a=$('#'+id);if(ok)a.href=s.replace(/\/+$/,'')+'/wp-admin/'+path;else a.removeAttribute('href')}
+$('#hint').textContent=ok?'':s?'请填写不含账号、参数和片段的 HTTPS 网址。':'填写 WordPress 安装地址后可跳转。'}
+$('#site').oninput=wp;wp()
+;['网站连接','模型与数据','自动化','外联账号'].forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{all('.pane').forEach((p,j)=>p.hidden=i!==j);all('nav button').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));msg.textContent=''};$('nav').append(b)})
+$('nav button').click()
+document.oninput=()=>msg.textContent='偏好尚未保存'
+$('#save').onclick=()=>{if(['site'].some(id=>$('#'+id).value&&!valid($('#'+id).value))||fields.some(f=>/sk-|AIza|Bearer |ghp_/i.test(f.value)))return msg.textContent='未保存，请检查 HTTPS 地址并移除密钥。'
+try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(fields.map(f=>[f.id,f.value]))));msg.textContent='偏好已保存到本机，未启动生产任务。'}catch{msg.textContent='浏览器不允许本地保存。'}}
+</script></html>
