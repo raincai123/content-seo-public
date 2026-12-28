@@ -28,3 +28,9 @@ python3 -m pip install -r requirements.txt
 附带 [SEO/GEO 审核说明](references/audit.md) 和本地统计脚本。报告格式沿用 [DSH SEO/GEO Workbench](https://github.com/gjz18342624299-arch/dsh-seo-geo-workbench) 的 MIT 授权资料，见 [原许可](references/DSH-LICENSE.txt)。不含 DSH Desktop、浏览器扩展或后台同步。
 
 公开仓库只放通用规则和脚本。不要提交客户文件、账号凭据、内部记录或未授权素材。
+
+## AIHubMix 本地设置工具
+
+解压仓库后，在仓库根目录运行 `python3 studio/studio.py`。Mac 也可运行 `bash studio/AIHubMix.command`。建议使用 Python 3.9 或以上版本。浏览器打开 http://127.0.0.1:8367 后，进入「模型与数据」，输入一把 AIHubMix 密钥，获取模型并分别选择内容生产、图片生成和内容复审模型。单次试用会发送提示词并可能产生费用。
+
+密钥仅保留在本地进程内存中。点击断开或在终端按 Ctrl+C 清除。不要提交密钥。此工具独立于 Codex Skill，不改变 Codex 使用的模型。网站、外联和定时任务设置为预览，尚未执行自动同步或发布。
